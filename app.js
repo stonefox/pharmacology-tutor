@@ -53,6 +53,69 @@
   function overallMastery() {
     var s = 0; DRUGS.forEach(function (d) { s += masteryPct(d.id); }); return s / DRUGS.length;
   }
+  /* ---------------- spaced repetition (Leitner boxes) ----------------
+     Every drug+axis pair ("rocuronium|vd") is its own review item, and each
+     flashcard has its own schedule. Right moves an item up a box, wrong drops
+     it to box 0 (back in 10 minutes). The box sets the gap to the next review. */
+  var MIN = 60e3, DAY = 864e5;
+  var BOX_MS = [10 * MIN, 1 * DAY, 3 * DAY, 7 * DAY, 16 * DAY, 35 * DAY, 70 * DAY];
+  var TOP = BOX_MS.length - 1;
+  function srs() { return store.srs || (store.srs = {}); }
+  function cardSrs() { return store.cardSrs || (store.cardSrs = {}); }
+  function itemKey(drugId, axis) { return drugId + "|" + axis; }
+  function itemValid(key) {
+    var p = key.split("|"), d = BY_ID[p[0]];
+    return !!d && Q.applicableAxes(d).some(function (a) { return a.key === p[1]; });
+  }
+  // grade: 0 again/wrong, 1 hard/guess (stay), 2 good/right (+1), 3 easy (+2)
+  function schedule(rec, grade, now) {
+    rec.box = rec.box || 0;
+    rec.n = (rec.n || 0) + 1; rec.last = now;
+    if (grade === 0) { rec.box = 0; rec.lapses = (rec.lapses || 0) + 1; }
+    else if (grade === 1) {
+      // hard / guess: stay in the same box; a brand-new item comes back in an hour
+      if (rec.box === 0) { rec.due = now + 60 * MIN; return rec; }
+    }
+    else { rec.box = Math.min(TOP, rec.box + (grade === 3 ? 2 : 1)); }
+    rec.due = now + BOX_MS[rec.box];
+    return rec;
+  }
+  function gradeItem(drugId, axis, grade) {
+    var k = itemKey(drugId, axis), all = srs();
+    var rec = all[k] || (all[k] = { box: 0, n: 0, due: 0 });
+    return schedule(rec, grade, Date.now());
+  }
+  function dueItems(pool) {
+    var now = Date.now(), all = srs(), ids = pool ? pool.map(function (d) { return d.id; }) : null;
+    return Object.keys(all).filter(function (k) {
+      return all[k].due <= now && itemValid(k) && (!ids || ids.indexOf(k.split("|")[0]) >= 0);
+    }).sort(function (a, b) { return (all[a].box - all[b].box) || (all[a].due - all[b].due); });
+  }
+  function dueCards() {
+    var now = Date.now(), all = cardSrs();
+    return DRUGS.filter(function (d) { return all[d.id] && all[d.id].due <= now; })
+      .sort(function (a, b) { return all[a.id].due - all[b.id].due; });
+  }
+  function nextDueAt() {
+    var t = Infinity;
+    [srs(), cardSrs()].forEach(function (all) { Object.keys(all).forEach(function (k) { if (all[k].due < t) t = all[k].due; }); });
+    return t;
+  }
+  function fmtIn(ms) {
+    if (ms <= 0) return "now";
+    if (ms < 60 * MIN) return "in " + Math.max(1, Math.round(ms / MIN)) + " min";
+    if (ms < DAY) return "in " + Math.round(ms / (60 * MIN)) + " h";
+    return "in " + Math.round(ms / DAY) + " d";
+  }
+  var BOX_NAMES = ["Fresh", "Kindled", "Brewing", "Steeped", "Distilled", "Aged", "Eternal"];
+  function boxPips(box) {
+    var s = ""; for (var i = 1; i <= TOP; i++) s += '<i class="' + (i <= box ? "on" : "") + '"></i>';
+    return '<span class="pips" title="' + BOX_NAMES[box] + '">' + s + '</span>';
+  }
+  function srsNote(rec) {
+    return boxPips(rec.box) + ' ' + BOX_NAMES[rec.box] + ' · returns ' + fmtIn(rec.due - Date.now());
+  }
+
   function sigil(h, size) {
     return '<img class="sigil ' + size + '" src="' + esc(h.sigil) + '" alt="" draggable="false">';
   }
@@ -83,15 +146,38 @@
     var ax = Q.applicableAxes(drug);
     var alt = ax.filter(function (a) { return a.key !== prevKey; });
     if (alt.length) ax = alt;
-    return ax[(Math.random() * ax.length) | 0].key;
+    // prefer axes never asked or still in a low box; well-learned ones wait for their due date
+    var all = srs();
+    var w = ax.map(function (a) {
+      var rec = all[itemKey(drug.id, a.key)];
+      return !rec ? 3 : rec.box <= 1 ? 2 : rec.box <= 3 ? 0.6 : 0.15;
+    });
+    var tot = w.reduce(function (s, v) { return s + v; }, 0), r = Math.random() * tot;
+    for (var i = 0; i < ax.length; i++) { r -= w[i]; if (r <= 0) return ax[i].key; }
+    return ax[ax.length - 1].key;
   }
 
+  /* Sessions fill with due reviews first, then weak/untested picks. */
   function buildSession(opts) {
     opts = opts || {};
     var pool = opts.house ? DRUGS.filter(function (d) { return d.house === opts.house; }) : null;
     var qs = [], recent = [], prevAxis = null;
     var len = opts.len || 10;
-    for (var i = 0; i < len; i++) {
+    var due = dueItems(pool);
+    if (opts.dueOnly) len = Math.min(len, due.length);
+    // take due items, spreading them so the same drug isn't asked back to back
+    var lastDrug = null;
+    while (qs.length < len && due.length) {
+      var j = 0;
+      while (j < due.length && due[j].split("|")[0] === lastDrug) j++;
+      if (j === due.length) j = 0;
+      var p = due.splice(j, 1)[0].split("|");
+      var dq = makeQuestion(BY_ID[p[0]], p[1]); dq.review = true;
+      qs.push(dq); lastDrug = p[0];
+      recent.push(p[0]); if (recent.length > 2) recent.shift();
+      prevAxis = p[1];
+    }
+    for (var i = qs.length; i < len; i++) {
       var drug = pickDrug(pool, recent);
       var key = pickAxis(drug, prevAxis);
       recent.push(drug.id); if (recent.length > 2) recent.shift();
@@ -199,7 +285,7 @@
     var om = Math.round(overallMastery() * 100);
     var nTested = testedCount();
     view.appendChild(el(
-      '<section class="hero">' +
+      '<section class="hero' + (store.answers || Object.keys(cardSrs()).length ? ' compact' : '') + '">' +
         '<h1 class="title">The Pharmacopoeia</h1>' +
         '<p class="tagline">A grimoire of potions for the trials of the Intensive Ward</p>' +
       '</section>'));
@@ -213,7 +299,25 @@
     view.appendChild(card);
 
     var actions = el('<section class="actions"></section>');
-    var startBtn = el('<button class="btn primary big">⚔ Begin a Trial <small>10 adaptive questions</small></button>');
+    var nDue = dueItems().length, nCards = dueCards().length;
+    if (nDue || nCards) {
+      var dueP = el('<div class="due-panel"><div class="due-txt"><b>' + (nDue + nCards) + '</b> due for review' +
+        '<small>' + nDue + ' trial question' + (nDue === 1 ? '' : 's') + ' · ' + nCards + ' scroll' + (nCards === 1 ? '' : 's') + '</small></div></div>');
+      if (nDue) {
+        var rb = el('<button class="btn primary sm">Review trials</button>');
+        rb.onclick = function () { startSession(buildSession({ len: 20, dueOnly: true, title: "Review of the Due" })); };
+        dueP.appendChild(rb);
+      }
+      if (nCards) {
+        var cb = el('<button class="btn sm">Scrolls</button>');
+        cb.onclick = function () { go("#/cards"); };
+        dueP.appendChild(cb);
+      }
+      view.insertBefore(dueP, card);
+    } else if (nextDueAt() < Infinity) {
+      view.insertBefore(el('<div class="due-panel calm"><div class="due-txt">✦ Nothing due<small>next review ' + fmtIn(nextDueAt() - Date.now()) + '</small></div></div>'), card);
+    }
+    var startBtn = el('<button class="btn ' + (nDue ? '' : 'primary ') + 'big">⚔ Begin a Trial <small>' + (nDue ? 'due first, then new' : '10 adaptive questions') + '</small></button>');
     startBtn.onclick = function () { startSession(buildSession({ len: 10, title: "Trial of Knowledge" })); };
     actions.appendChild(startBtn);
 
@@ -304,6 +408,7 @@
       '<div><h1>' + esc(d.name) + '</h1><p class="epithet">“' + esc(d.epithet) + '”</p>' +
       '<p class="house-tag">' + esc(d.houseObj.name) + '</p></div></div>' +
       '<div class="mast-line">Mastery <b>' + (tested(d.id) ? pct + '%' : 'untested') + '</b><span class="meter"><span style="width:' + pct + '%"></span></span></div>' +
+      srsTable(d) +
       field("Order / class", d.cls) +
       field("Indications", d.uses) +
       field("Perils (adverse effects)", d.adverse) +
@@ -320,19 +425,40 @@
     card.appendChild(drill);
     view.appendChild(card);
   }
+  function srsTable(d) {
+    var all = srs(), now = Date.now();
+    var rows = Q.applicableAxes(d).map(function (a) {
+      var rec = all[itemKey(d.id, a.key)];
+      return '<div class="srs-row"><span class="sk">' + esc(a.label) + '</span>' +
+        (rec ? boxPips(rec.box) + '<span class="sd' + (rec.due <= now ? ' due' : '') + '">' + (rec.due <= now ? 'due now' : fmtIn(rec.due - now)) + '</span>'
+             : '<span class="sd muted">not yet asked</span>') + '</div>';
+    }).join("");
+    return '<details class="srs-table"><summary>Review schedule</summary>' + rows + '</details>';
+  }
   function field(k, v) { return '<div class="field"><span class="fk">' + esc(k) + '</span><span class="fv">' + esc(v) + '</span></div>'; }
 
   /* ---------------- flashcards ---------------- */
   function cardsHome() {
     view.appendChild(el('<h1 class="pg-title">📜 The Scrolls</h1><p class="pg-sub">Flip a scroll, judge yourself. Reveal the five axes of each potion.</p>'));
-    var order = DRUGS.slice().sort(function (a, b) { return masteryPct(a.id) - masteryPct(b.id); });
+    // due scrolls first, then ones never studied, then (if asked) the rest by next due date
+    var cs = cardSrs();
+    var dueList = dueCards();
+    var fresh = DRUGS.filter(function (d) { return !cs[d.id]; }).sort(function (a, b) { return masteryPct(a.id) - masteryPct(b.id); });
+    var order = dueList.concat(fresh);
+    function ahead() {
+      return DRUGS.filter(function (d) { return cs[d.id] && dueList.indexOf(d) < 0; })
+        .sort(function (a, b) { return cs[a.id].due - cs[b.id].due; });
+    }
+    view.appendChild(el('<p class="pg-sub small">' + dueList.length + ' due · ' + fresh.length + ' unstudied</p>'));
     var wrap = el('<div class="card-stage"></div>');
     var idx = { i: 0 };
     function render() {
       wrap.innerHTML = "";
       if (idx.i >= order.length) {
-        wrap.appendChild(el('<div class="done-note">✦ You have walked the whole shelf. <br><button class="btn sm" id="again">Shuffle again</button></div>'));
-        wrap.querySelector("#again").onclick = function () { order = sample(DRUGS, DRUGS.length); idx.i = 0; render(); };
+        var nx = nextDueAt();
+        wrap.appendChild(el('<div class="done-note">✦ No scrolls are due.' + (nx < Infinity ? '<br><span class="muted">Next one returns ' + fmtIn(nx - Date.now()) + '.</span>' : '') +
+          '<br><button class="btn sm" id="again">Study ahead anyway</button></div>'));
+        wrap.querySelector("#again").onclick = function () { order = ahead(); idx.i = 0; if (!order.length) order = sample(DRUGS, DRUGS.length); render(); };
         return;
       }
       var d = order[idx.i];
@@ -348,16 +474,27 @@
       '</div></div>');
       flip.onclick = function () { flip.classList.toggle("on"); };
       wrap.appendChild(flip);
-      var ctr = el('<div class="card-ctl"><button class="btn sm bad-b">Still learning</button><span class="card-count">' + (idx.i + 1) + ' / ' + order.length + '</span><button class="btn sm good-b">Mastered it</button></div>');
-      ctr.querySelector(".good-b").onclick = function (e) {
-        e.stopPropagation(); var x = m(d.id); x.a += 1.2; x.n++; store.xp += 4; touchStreak(); save(); syncTop();
-        var r = flip.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + 60, "#6bd49a", 18);
-        idx.i++; render();
-      };
-      ctr.querySelector(".bad-b").onclick = function (e) {
-        e.stopPropagation(); var x = m(d.id); x.b += 1; x.n++; store.xp += 1; touchStreak(); save(); syncTop();
-        idx.i++; render();
-      };
+      var rec0 = cs[d.id];
+      var GRADES = [
+        { g: 0, label: "Again", cls: "g-again" }, { g: 1, label: "Hard", cls: "g-hard" },
+        { g: 2, label: "Good", cls: "g-good" }, { g: 3, label: "Easy", cls: "g-easy" }];
+      var ctr = el('<div class="card-ctl4"><div class="card-count">' + (idx.i + 1) + ' / ' + order.length +
+        (rec0 ? ' · ' + boxPips(rec0.box) : ' · new') + '</div><div class="g-row"></div></div>');
+      GRADES.forEach(function (G) {
+        // preview when each choice would bring the scroll back
+        var sim = schedule(JSON.parse(JSON.stringify(rec0 || { box: 0 })), G.g, Date.now());
+        var b = el('<button class="btn sm ' + G.cls + '">' + G.label + '<small>' + fmtIn(sim.due - Date.now()).replace("in ", "") + '</small></button>');
+        b.onclick = function (e) {
+          e.stopPropagation();
+          schedule(cs[d.id] || (cs[d.id] = { box: 0, n: 0, due: 0 }), G.g, Date.now());
+          var x = m(d.id); x.n++;
+          if (G.g === 0) x.b += 1; else x.a += G.g === 1 ? 0.6 : G.g === 2 ? 1.2 : 1.5;
+          store.xp += G.g === 0 ? 1 : 4; touchStreak(); save(); syncTop();
+          if (G.g >= 2) { var r = flip.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + 60, "#6bd49a", 18); }
+          idx.i++; render();
+        };
+        ctr.querySelector(".g-row").appendChild(b);
+      });
       wrap.appendChild(ctr);
     }
     render();
@@ -430,6 +567,13 @@
         S.qs.splice(Math.min(S.i + 3, S.qs.length), 0, again);
       }
     }
+    // spaced repetition: the in-session retry doesn't reschedule (the miss already did)
+    var before = null, rec = null;
+    if (!q.retry) {
+      var k = itemKey(q.drug.id, q.axis.key);
+      before = srs()[k] ? JSON.parse(JSON.stringify(srs()[k])) : null;
+      rec = gradeItem(q.drug.id, q.axis.key, isRight ? 2 : 0);
+    }
     touchStreak();
     save(); syncTop();
 
@@ -439,7 +583,19 @@
       '<div class="ex-ans">Answer: <b>' + esc(ansText) + '</b></div>' +
       (q.explain.detail && q.explain.detail !== ansText ? '<div class="ex-detail">' + esc(q.drug.name) + ': ' + esc(q.explain.detail) + '</div>' : '') +
       (q.explain.pearl ? '<div class="ex-pearl"><span class="pearl-tag">✦ Loremaster\'s pearl</span>' + esc(q.explain.pearl) + '</div>' : '') +
+      (rec ? '<div class="ex-srs"><span class="srs-note">' + srsNote(rec) + '</span>' +
+        (isRight ? '<button class="guess-b" type="button">Lucky guess?</button>' : '') + '</div>' : '') +
     '</div>');
+    var gb = box.querySelector(".guess-b");
+    if (gb) gb.onclick = function () {
+      // undo the promotion and re-grade as a guess: the item keeps its box
+      var k = itemKey(q.drug.id, q.axis.key), all = srs();
+      if (before) all[k] = before; else delete all[k];
+      var r2 = gradeItem(q.drug.id, q.axis.key, 1);
+      save();
+      box.querySelector(".srs-note").innerHTML = srsNote(r2);
+      gb.textContent = "Marked as a guess"; gb.disabled = true;
+    };
     var next = el('<button class="btn primary block next-btn">' + (S.i + 1 < S.qs.length ? "Next →" : "See the reckoning") + '</button>');
     next.onclick = function () { S.i++; if (S.i < S.qs.length) renderQ(); else finish(); };
     var why = el('<a class="why" href="#/drug/' + q.drug.id + '">Study ' + esc(q.drug.name) + ' in the Codex ›</a>');
@@ -491,7 +647,7 @@
     view.appendChild(el('<h1 class="pg-title">About this grimoire</h1>'));
     view.appendChild(el('<section class="panel prose">' +
       '<p><b>The Pharmacopoeia</b> is a proof-of-concept study deck for ICU / CICM-primary-style pharmacology, modelled on the adaptive, gamified <i>Architect Academy</i> and dressed in a fantasy theme.</p>' +
-      '<p>Each potion is drilled across five axes: class, indications, adverse effects, bioavailability and volume of distribution, plus an "identify the potion" riddle drawn from its lore. Questions are generated from the Codex and weighted toward the potions you find hardest. Everything runs in your browser; progress is saved on this device only.</p>' +
+      '<p>Each potion is drilled across five axes: class, indications, adverse effects, bioavailability and volume of distribution, plus an "identify the potion" riddle drawn from its lore. Questions are generated from the Codex and weighted toward the potions you find hardest. Each potion-and-question pair, and each scroll, has its own spaced-repetition schedule: answer right and it returns after 1, 3, 7, 16, 35 then 70 days; miss it and it returns in 10 minutes. Everything runs in your browser; progress is saved on this device only.</p>' +
       '<p class="warn-box">⚠ Content is AI-assisted and written for study, not peer-reviewed line by line. Check every fact against Peck &amp; Hill (<i>Pharmacology for Anaesthesia and Intensive Care</i>) and your own formulary before any clinical decision.</p>' +
       '<p class="muted">Artwork generated with an AI image model. Content and houses can be extended by editing <code>data.js</code>.</p>' +
     '</section>'));

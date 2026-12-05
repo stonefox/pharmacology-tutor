@@ -20,7 +20,13 @@ deploy — see below).
   Numeric options are kept well apart (Vd at least 2x, oral bioavailability at
   least 20 percentage points) and a missed question returns a few questions
   later.
-- **Scrolls** — flip-card study with self-grading.
+- **Spaced repetition** — every drug + question type (e.g. rocuronium's Vd)
+  and every flashcard has its own review schedule (Leitner boxes: 10 min, 1, 3,
+  7, 16, 35, 70 days). Right answers push an item further out, misses bring it
+  back in 10 minutes, and a "Lucky guess?" tap stops guesses counting as known.
+  The Hall shows what is due; trials serve due items first.
+- **Scrolls** — flip-cards graded Again / Hard / Good / Easy, each showing when
+  the scroll will return.
 - **Houses** — drill a single pharmacological family at a time.
 - **Gamification** — XP, levels (Apprentice → Archmagister of Remedies),
   combo multipliers, daily streak, mastery meters, particle bursts and

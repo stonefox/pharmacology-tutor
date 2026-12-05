@@ -1,5 +1,5 @@
 /* Offline cache for the app shell. Bump VERSION when files change. */
-const VERSION = '20261205b';
+const VERSION = '20261205c';
 const CACHE = 'pharm-' + VERSION;
 const FILES = ['./', 'index.html', 'styles.css', 'data.js', 'quiz.js', 'app.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
