@@ -16,60 +16,90 @@ window.PHARM_DATA = {
 
   /* Houses = pharmacological families, given a fantasy flavour for the theme. */
   houses: [
-    { id: "sedatives",  name: "The Dreaming Order",     sub: "Sedatives & induction agents", glyph: "🌙", hue: 265 },
-    { id: "pressors",   name: "House of the Pulse",      sub: "Vasopressors & inotropes",     glyph: "🜂", hue: 8   },
-    { id: "analgesia",  name: "The Silent Veil",         sub: "Opioids & analgesia",          glyph: "🕊", hue: 200 },
-    { id: "nmb",        name: "The Stillward",           sub: "Neuromuscular blockers",       glyph: "⛓", hue: 150 },
-    { id: "antimicro",  name: "The Warding Circle",      sub: "Antimicrobials",               glyph: "🛡", hue: 95  },
-    { id: "cardiac",    name: "The Rhythm Keepers",      sub: "Antiarrhythmics & cardiac",    glyph: "⚡", hue: 45  }
+    { id: "sedatives",  name: "The Dreaming Order",     sub: "Sedatives & induction agents", glyph: "🌙", hue: 265, sigil: "img/house-sedatives.webp" },
+    { id: "pressors",   name: "House of the Pulse",      sub: "Vasopressors & inotropes",     glyph: "🜂", hue: 8, sigil: "img/house-pressors.webp" },
+    { id: "analgesia",  name: "The Silent Veil",         sub: "Opioids & analgesia",          glyph: "🕊", hue: 200, sigil: "img/house-analgesia.webp" },
+    { id: "nmb",        name: "The Stillward",           sub: "Neuromuscular blockers",       glyph: "⛓", hue: 150, sigil: "img/house-nmb.webp" },
+    { id: "antimicro",  name: "The Warding Circle",      sub: "Antimicrobials",               glyph: "🛡", hue: 95, sigil: "img/house-antimicro.webp" },
+    { id: "cardiac",    name: "The Rhythm Keepers",      sub: "Antiarrhythmics & cardiac",    glyph: "⚡", hue: 45, sigil: "img/house-cardiac.webp" }
   ],
 
   /* The Codex of potions. */
   drugs: [
     {
-      id: "propofol", house: "sedatives", name: "Propofol", epithet: "The Milk of Dreams",
+      id: "propofol", house: "sedatives", name: "Propofol", epithet: "The White Slumber",
       cls: "Alkylphenol (GABA-A positive allosteric modulator)",
       uses: "Induction and maintenance of anaesthesia; sedation of the ventilated ICU patient; status epilepticus.",
-      adverse: "Dose-dependent hypotension and myocardial depression, apnoea, pain on injection, and the rare but lethal propofol infusion syndrome (PRIS) with prolonged high-dose use.",
+      adverse: "Dose-dependent hypotension and myocardial depression, apnoea, pain on injection, and a rare but lethal infusion syndrome (metabolic acidosis, rhabdomyolysis, cardiac failure) with prolonged high-dose use.",
       bioavail: "Not given orally (extensive first-pass metabolism) — IV only.",
       vd: "Very large, ~4 L/kg — highly lipophilic, extensive tissue distribution.",
-      pearl: "Rapid redistribution (not metabolism) ends a single bolus, giving its fast offset. Context-sensitive half-time still rises with prolonged infusion."
+      pearl: "Rapid redistribution (not metabolism) ends a single bolus, giving its fast offset. Context-sensitive half-time still rises with prolonged infusion.",
+      classShort: "Alkylphenol",
+      vdLkg: 4,
+      oralF: null,
+      route: "IV only",
+      noOral: true,
+      halfLife: "Redistribution t½ ~2-4 min; elimination t½ ~1-3 h"
     },
     {
       id: "midazolam", house: "sedatives", name: "Midazolam", epithet: "The Fogbringer",
-      cls: "Imidazobenzodiazepine (GABA-A positive allosteric modulator)",
+      cls: "Imidazo-benzodiazepine; GABA-A positive allosteric modulator",
       uses: "Procedural sedation, co-induction, ICU sedation, seizure termination, anxiolysis.",
       adverse: "Respiratory depression (synergistic with opioids), hypotension, tolerance and accumulation in renal failure via the active metabolite, and delirium.",
-      bioavail: "Oral ~40% (high first-pass); near-complete after IM. Water-soluble at low pH, lipophilic at physiological pH.",
+      bioavail: "Oral ~40% (high first-pass); near-complete after IM.",
       vd: "~1.0–1.5 L/kg.",
-      pearl: "The ring-opening at physiological pH is why it is water-soluble in the ampoule yet crosses the blood–brain barrier fast. Reversed by flumazenil."
+      pearl: "At pH < 4 (in the ampoule) the diazepine ring is open, so the molecule is ionised and water-soluble. At physiological pH the ring closes, making it lipid-soluble so it crosses into the brain quickly. Reversed by flumazenil.",
+      classShort: "Benzodiazepine",
+      vdLkg: 1.1,
+      oralF: 40,
+      route: "IV, IM, oral, buccal, intranasal",
+      noOral: false,
+      halfLife: "~2-3 h"
     },
     {
       id: "ketamine", house: "sedatives", name: "Ketamine", epithet: "The Dissociator",
       cls: "Phencyclidine derivative; NMDA-receptor antagonist",
       uses: "Induction (esp. haemodynamically unstable/asthmatic), analgesia, procedural sedation, bronchospasm, chronic pain.",
       adverse: "Emergence phenomena/hallucinations, hypertension and tachycardia, hypersalivation, raised intraocular pressure, and direct myocardial depression if catecholamine-depleted.",
-      bioavail: "Oral ~20% (large first-pass to norketamine); ~93% IM.",
+      bioavail: "Oral ~20% (large first-pass to an active demethylated metabolite); ~93% IM.",
       vd: "~3 L/kg.",
-      pearl: "Indirect sympathomimetic — supports BP in most, but the unmasked direct myocardial depression can drop BP in the catecholamine-depleted shock patient."
+      pearl: "Indirect sympathomimetic — supports BP in most, but the unmasked direct myocardial depression can drop BP in the catecholamine-depleted shock patient.",
+      classShort: "Arylcyclohexylamine (NMDA antagonist)",
+      vdLkg: 3,
+      oralF: 20,
+      route: "IV, IM, oral, intranasal",
+      noOral: false,
+      halfLife: "~2-3 h"
     },
     {
       id: "dexmedetomidine", house: "sedatives", name: "Dexmedetomidine", epithet: "The Gentle Tether",
       cls: "Selective alpha-2 adrenoceptor agonist",
       uses: "ICU sedation (rousable, 'cooperative' sedation), adjunct analgesia, attenuation of emergence agitation.",
       adverse: "Bradycardia and hypotension (occasionally transient hypertension with loading), dry mouth; minimal respiratory depression.",
-      bioavail: "IV infusion (no respiratory depression is its signature); high first-pass orally.",
+      bioavail: "Given IV. Oral bioavailability is low (~16%) because of first-pass metabolism; buccal and intranasal routes are much higher (~65-80%).",
       vd: "~1.3–2.5 L/kg.",
-      pearl: "Its selling point is sedation without significant respiratory drive depression — patients stay rousable and keep breathing."
+      pearl: "Its selling point is sedation without significant respiratory drive depression — patients stay rousable and keep breathing.",
+      classShort: "Selective α2 agonist",
+      vdLkg: 1.5,
+      oralF: 16,
+      route: "IV; buccal/intranasal",
+      noOral: false,
+      halfLife: "~2 h"
     },
     {
       id: "thiopentone", house: "sedatives", name: "Thiopentone", epithet: "The Yellow Draught",
-      cls: "Thiobarbiturate (GABA-A agonist)",
+      cls: "Thiobarbiturate; GABA-A receptor positive modulator (direct agonist at high doses)",
       uses: "Rapid-sequence induction, status epilepticus, control of raised ICP (barbiturate coma).",
       adverse: "Myocardial depression and hypotension, apnoea, laryngospasm, tissue necrosis if extravasated, severe intra-arterial injury, and precipitation of porphyria.",
       bioavail: "IV only (alkaline solution, pH ~10.5).",
       vd: "~2.3 L/kg.",
-      pearl: "Highly alkaline — never mix in the same line as acidic drugs (e.g. rocuronium, suxamethonium) or it precipitates."
+      pearl: "Highly alkaline — never mix in the same line as acidic drugs (e.g. rocuronium, suxamethonium) or it precipitates.",
+      classShort: "Thiobarbiturate",
+      vdLkg: 2.3,
+      oralF: null,
+      route: "IV only",
+      noOral: true,
+      halfLife: "~10-12 h (slow elimination; redistribution ends the bolus)"
     },
 
     {
@@ -79,7 +109,13 @@ window.PHARM_DATA = {
       adverse: "Reflex bradycardia, peripheral and organ ischaemia, arrhythmia, severe tissue necrosis on extravasation, hyperglycaemia.",
       bioavail: "IV infusion only (destroyed by gut/first-pass MAO & COMT).",
       vd: "Small — confined largely to plasma/extracellular fluid; very short half-life (~2 min).",
-      pearl: "Alpha-driven vasoconstriction with enough beta-1 to preserve cardiac output — the default first pressor in septic shock."
+      pearl: "Alpha-driven vasoconstriction with enough beta-1 to preserve cardiac output — the default first pressor in septic shock.",
+      classShort: "Catecholamine (α1 > β1)",
+      vdLkg: 0.2,
+      oralF: null,
+      route: "IV only",
+      noOral: true,
+      halfLife: "~2 min"
     },
     {
       id: "adrenaline", house: "pressors", name: "Adrenaline", epithet: "The Last Resort",
@@ -88,16 +124,28 @@ window.PHARM_DATA = {
       adverse: "Tachyarrhythmia, myocardial ischaemia, hyperglycaemia, lactic acidosis, hypokalaemia.",
       bioavail: "IV/IM/neb/IO — not oral.",
       vd: "Small, extracellular; half-life ~2 min.",
-      pearl: "Beta-2 dominates at low dose (vasodilation, bronchodilation); alpha-1 vasoconstriction emerges as the dose climbs."
+      pearl: "Beta-2 dominates at low dose (vasodilation, bronchodilation); alpha-1 vasoconstriction emerges as the dose climbs.",
+      classShort: "Catecholamine (α1, β1, β2)",
+      vdLkg: 0.2,
+      oralF: null,
+      route: "IV, IM, nebulised, IO (not oral)",
+      noOral: true,
+      halfLife: "~2 min"
     },
     {
       id: "metaraminol", house: "pressors", name: "Metaraminol", epithet: "The Stopgap Ward",
-      cls: "Predominantly direct alpha-1 agonist with some indirect noradrenaline-releasing action",
+      cls: "Synthetic non-catecholamine sympathomimetic; predominantly direct alpha-1 agonist with some indirect (transmitter-releasing) action",
       uses: "Short-term treatment of hypotension (e.g. post-spinal, bridging while central access is secured).",
       adverse: "Reflex bradycardia, hypertension, reduced cardiac output, tachyphylaxis with repeated dosing.",
-      bioavail: "IV/IM (not a resistant to MAO, longer acting than catecholamines).",
-      vd: "Moderate.",
-      pearl: "Peripherally-safe bridging pressor — longer-acting than noradrenaline and usable through a peripheral line."
+      bioavail: "Given IV/IM. Not a catecholamine, so not broken down by COMT, hence longer-acting than noradrenaline.",
+      vd: "Not well characterised (moderate).",
+      pearl: "Peripherally-safe bridging pressor — longer-acting than noradrenaline and usable through a peripheral line.",
+      classShort: "Synthetic sympathomimetic (mainly α1)",
+      vdLkg: null,
+      oralF: null,
+      route: "IV, IM",
+      noOral: true,
+      halfLife: "Not well characterised"
     },
     {
       id: "dobutamine", house: "pressors", name: "Dobutamine", epithet: "The Forge Hammer",
@@ -106,16 +154,28 @@ window.PHARM_DATA = {
       adverse: "Tachycardia and arrhythmia, hypotension (beta-2 vasodilation), increased myocardial oxygen demand, tolerance.",
       bioavail: "IV infusion only; half-life ~2 min.",
       vd: "Small.",
-      pearl: "An inodilator — raises contractility and heart rate while beta-2 can drop SVR, so it may lower BP despite higher output."
+      pearl: "An inodilator — raises contractility and heart rate while beta-2 can drop SVR, so it may lower BP despite higher output.",
+      classShort: "Synthetic inotrope (β1 > β2)",
+      vdLkg: 0.2,
+      oralF: null,
+      route: "IV only",
+      noOral: true,
+      halfLife: "~2 min"
     },
     {
       id: "vasopressin", house: "pressors", name: "Vasopressin", epithet: "The Deep Current",
       cls: "Endogenous peptide hormone; V1 (vascular) and V2 (renal) receptor agonist",
-      uses: "Adjunct/catecholamine-sparing vasopressor in septic shock; diabetes insipidus; variceal bleeding.",
+      uses: "Adjunct/catecholamine-sparing pressor in septic shock; diabetes insipidus; variceal bleeding.",
       adverse: "Splanchnic, digital and coronary ischaemia, hyponatraemia, reduced cardiac output at high dose.",
       bioavail: "IV infusion (peptide — destroyed orally).",
       vd: "Small (~0.1–0.2 L/kg), extracellular.",
-      pearl: "Works through V1 receptors — a non-catecholamine pathway that keeps working when adrenoceptors are downregulated by acidosis."
+      pearl: "Works through V1 receptors — a non-catecholamine pathway that keeps working when adrenoceptors are downregulated by acidosis.",
+      classShort: "Peptide hormone (V1 agonist)",
+      vdLkg: 0.15,
+      oralF: null,
+      route: "IV only (peptide destroyed orally)",
+      noOral: true,
+      halfLife: "~10-20 min"
     },
 
     {
@@ -125,7 +185,13 @@ window.PHARM_DATA = {
       adverse: "Respiratory depression, bradycardia, chest-wall rigidity with rapid bolus, miosis, constipation, tolerance.",
       bioavail: "Oral poor (high first-pass); transmucosal ~50%, transdermal patch high. IV in ICU.",
       vd: "Large, ~4 L/kg — highly lipophilic.",
-      pearl: "Highly lipophilic with rapid onset and short single-dose action via redistribution; accumulates and lengthens context-sensitive half-time on infusion."
+      pearl: "Highly lipophilic with rapid onset and short single-dose action via redistribution; accumulates and lengthens context-sensitive half-time on infusion.",
+      classShort: "Phenylpiperidine opioid",
+      vdLkg: 4,
+      oralF: null,
+      route: "IV, transmucosal, transdermal (swallowed dose poorly bioavailable)",
+      noOral: false,
+      halfLife: "~3-7 h"
     },
     {
       id: "morphine", house: "analgesia", name: "Morphine", epithet: "The Old Poppy",
@@ -134,7 +200,13 @@ window.PHARM_DATA = {
       adverse: "Respiratory depression, histamine release (hypotension, pruritus), nausea, constipation, and accumulation of the active renally-cleared metabolite M6G in renal failure.",
       bioavail: "Oral ~25–30% (significant first-pass).",
       vd: "~3–4 L/kg.",
-      pearl: "Relatively hydrophilic (slower CNS entry than fentanyl); its active metabolite morphine-6-glucuronide accumulates and is dangerous in renal impairment."
+      pearl: "Relatively hydrophilic (slower CNS entry than fentanyl); its active metabolite morphine-6-glucuronide accumulates and is dangerous in renal impairment.",
+      classShort: "Phenanthrene opioid",
+      vdLkg: 3.5,
+      oralF: 25,
+      route: "IV, IM, SC, oral",
+      noOral: false,
+      halfLife: "~2-3 h"
     },
     {
       id: "remifentanil", house: "analgesia", name: "Remifentanil", epithet: "The Fading Blade",
@@ -143,7 +215,13 @@ window.PHARM_DATA = {
       adverse: "Profound respiratory depression, bradycardia, hypotension, muscle rigidity, and rapid onset of hyperalgesia/pain once stopped.",
       bioavail: "IV infusion only.",
       vd: "Small, ~0.3–0.4 L/kg.",
-      pearl: "Cleared by non-specific plasma/tissue esterases, so its context-sensitive half-time stays flat (~3–4 min) no matter how long you run it — organ-independent."
+      pearl: "Cleared by non-specific plasma/tissue esterases, so its context-sensitive half-time stays flat (~3–4 min) no matter how long you run it — organ-independent.",
+      classShort: "Ester-linked ultra-short opioid",
+      vdLkg: 0.35,
+      oralF: null,
+      route: "IV only",
+      noOral: true,
+      halfLife: "~3-10 min"
     },
     {
       id: "paracetamol", house: "analgesia", name: "Paracetamol", epithet: "The Quiet Mercy",
@@ -152,7 +230,13 @@ window.PHARM_DATA = {
       adverse: "Hepatotoxicity in overdose (NAPQI, depleted glutathione); transient hypotension with IV infusion; generally very well tolerated at therapeutic dose.",
       bioavail: "Oral ~65–90%.",
       vd: "~0.9 L/kg (roughly total body water).",
-      pearl: "Toxicity is from the NAPQI metabolite once glutathione is exhausted — N-acetylcysteine replenishes glutathione and is the antidote."
+      pearl: "Toxicity is from the NAPQI metabolite once glutathione is exhausted — N-acetylcysteine replenishes glutathione and is the antidote.",
+      classShort: "Para-aminophenol derivative",
+      vdLkg: 0.9,
+      oralF: 75,
+      route: "Oral, IV, rectal",
+      noOral: false,
+      halfLife: "~2 h"
     },
 
     {
@@ -162,7 +246,13 @@ window.PHARM_DATA = {
       adverse: "Hyperkalaemia (dangerous in burns, denervation, prolonged immobility), malignant hyperthermia trigger, bradycardia, raised IOP/ICP, prolonged block in pseudocholinesterase deficiency, myalgia.",
       bioavail: "IV/IM — hydrolysed by plasma cholinesterase.",
       vd: "Small (~0.2 L/kg), extracellular (quaternary, ionised).",
-      pearl: "Fastest onset and offset of the blockers; its quaternary ammonium charge keeps it out of cells, so Vd is small and action is brief via plasma cholinesterase."
+      pearl: "Fastest onset and offset of the blockers; its quaternary ammonium charge keeps it out of cells, so Vd is small and action is brief via plasma cholinesterase.",
+      classShort: "Depolarising NMB",
+      vdLkg: 0.2,
+      oralF: null,
+      route: "IV, IM",
+      noOral: true,
+      halfLife: "~2-4 min (plasma cholinesterase)"
     },
     {
       id: "rocuronium", house: "nmb", name: "Rocuronium", epithet: "The Binding Oath",
@@ -171,7 +261,13 @@ window.PHARM_DATA = {
       adverse: "Prolonged paralysis, anaphylaxis, and awareness if paralysis outlasts sedation; minimal cardiovascular effect at normal dose.",
       bioavail: "IV only; mainly biliary/hepatic elimination.",
       vd: "Small (~0.2–0.3 L/kg), extracellular.",
-      pearl: "Rapidly and completely reversed by sugammadex, which encapsulates the molecule — the pairing that lets high-dose rocuronium substitute for suxamethonium in RSI."
+      pearl: "Rapidly and completely reversed by sugammadex, which encapsulates the molecule — the pairing that lets high-dose rocuronium substitute for suxamethonium in RSI.",
+      classShort: "Aminosteroid NMB",
+      vdLkg: 0.25,
+      oralF: null,
+      route: "IV only",
+      noOral: true,
+      halfLife: "~1-2 h"
     },
     {
       id: "vecuronium", house: "nmb", name: "Vecuronium", epithet: "The Steady Lock",
@@ -180,17 +276,29 @@ window.PHARM_DATA = {
       adverse: "Prolonged block (active metabolite accumulates in renal/hepatic failure), critical-illness myopathy with prolonged ICU use, awareness risk.",
       bioavail: "IV only.",
       vd: "Small (~0.2 L/kg), extracellular.",
-      pearl: "Cardiovascularly stable (no significant histamine or vagal effect), but its 3-desacetyl active metabolite prolongs block in organ failure."
+      pearl: "Cardiovascularly stable (no significant histamine or vagal effect), but its 3-desacetyl active metabolite prolongs block in organ failure.",
+      classShort: "Aminosteroid NMB (intermediate-acting)",
+      vdLkg: 0.2,
+      oralF: null,
+      route: "IV only",
+      noOral: true,
+      halfLife: "~1-1.5 h"
     },
 
     {
       id: "vancomycin", house: "antimicro", name: "Vancomycin", epithet: "The Grey Ward",
       cls: "Glycopeptide antibiotic; inhibits cell-wall peptidoglycan synthesis",
       uses: "Serious Gram-positive infection including MRSA; oral for C. difficile colitis.",
-      adverse: "Nephrotoxicity (esp. with other nephrotoxins), ototoxicity, and 'vancomycin infusion reaction' (flushing) with rapid infusion; needs therapeutic drug monitoring.",
-      bioavail: "IV for systemic infection — oral is NOT absorbed (that is exactly why oral vancomycin treats gut C. difficile).",
+      adverse: "Nephrotoxicity (esp. with other nephrotoxins), ototoxicity, and a rate-related infusion reaction (flushing, 'red man' syndrome) with rapid infusion; needs therapeutic drug monitoring.",
+      bioavail: "IV for systemic infection; the oral route is NOT absorbed (that is exactly why it treats gut C. difficile).",
       vd: "~0.4–1 L/kg.",
-      pearl: "The oral/IV split is a classic exam hook: oral stays in the gut (good for C. diff), so systemic infection must be treated IV."
+      pearl: "The oral/IV split is a classic exam hook: oral drug stays in the gut (good for C. diff), so systemic infection must be treated IV.",
+      classShort: "Glycopeptide",
+      vdLkg: 0.7,
+      oralF: null,
+      route: "IV for systemic use (oral not absorbed)",
+      noOral: true,
+      halfLife: "~4-6 h (prolonged in renal failure)"
     },
     {
       id: "gentamicin", house: "antimicro", name: "Gentamicin", epithet: "The Keen Edge",
@@ -199,7 +307,13 @@ window.PHARM_DATA = {
       adverse: "Nephrotoxicity (usually reversible) and ototoxicity/vestibulotoxicity (often irreversible); neuromuscular blockade at high dose.",
       bioavail: "IV/IM — NOT absorbed orally (polar, highly charged).",
       vd: "Small (~0.25 L/kg) — distributes into extracellular fluid; dose by lean/adjusted body weight.",
-      pearl: "Concentration-dependent killing with a post-antibiotic effect underpins once-daily dosing; its small ECF Vd means fluid shifts change levels markedly."
+      pearl: "Concentration-dependent killing with a post-antibiotic effect underpins once-daily dosing; its small ECF Vd means fluid shifts change levels markedly.",
+      classShort: "Aminoglycoside",
+      vdLkg: 0.25,
+      oralF: null,
+      route: "IV, IM (not absorbed orally)",
+      noOral: true,
+      halfLife: "~2-3 h (renal)"
     },
     {
       id: "meropenem", house: "antimicro", name: "Meropenem", epithet: "The Broad Aegis",
@@ -208,7 +322,13 @@ window.PHARM_DATA = {
       adverse: "Seizures (lower risk than imipenem), rash, C. difficile, and selection of resistant organisms; cross-reactivity with penicillin allergy is low.",
       bioavail: "IV only; renally cleared (dose-adjust in renal failure).",
       vd: "Small (~0.25 L/kg), extracellular.",
-      pearl: "Time-dependent killing — efficacy tracks time the free concentration stays above MIC, the rationale for extended/continuous infusions in ICU."
+      pearl: "Time-dependent killing — efficacy tracks time the free concentration stays above MIC, the rationale for extended/continuous infusions in ICU.",
+      classShort: "Carbapenem",
+      vdLkg: 0.25,
+      oralF: null,
+      route: "IV only",
+      noOral: true,
+      halfLife: "~1 h"
     },
 
     {
@@ -218,7 +338,13 @@ window.PHARM_DATA = {
       adverse: "Hypotension/bradycardia with IV loading, thyroid dysfunction (iodine-rich), pulmonary fibrosis, hepatotoxicity, corneal deposits, skin discolouration.",
       bioavail: "Oral ~35–65% (erratic); IV for acute use.",
       vd: "Enormous, ~60–70 L/kg — deposits in fat and tissue, giving a half-life of weeks.",
-      pearl: "The massive Vd and tissue loading explain its weeks-long half-life and the need for a loading regimen."
+      pearl: "The massive Vd and tissue loading explain its weeks-long half-life and the need for a loading regimen.",
+      classShort: "Class III antiarrhythmic",
+      vdLkg: 65,
+      oralF: 50,
+      route: "IV, oral",
+      noOral: false,
+      halfLife: "Weeks (25-100 days)"
     },
     {
       id: "adenosine", house: "cardiac", name: "Adenosine", epithet: "The Heartbeat Pause",
@@ -227,7 +353,13 @@ window.PHARM_DATA = {
       adverse: "Transient sinus arrest/chest tightness/flushing/dyspnoea/sense of doom; bronchospasm; may trigger AF briefly.",
       bioavail: "Rapid IV push only (half-life < 10 s — give fast and flush).",
       vd: "Small — taken up by red cells and endothelium almost immediately.",
-      pearl: "Ultra-short half-life (seconds) means it must be given as a rapid central-ish bolus with an immediate saline flush; effects are brief by design."
+      pearl: "Ultra-short half-life (seconds) means it must be given as a rapid IV bolus via a large proximal vein followed immediately by a saline flush; effects are brief by design.",
+      classShort: "Purine nucleoside (A1 agonist)",
+      vdLkg: null,
+      oralF: null,
+      route: "IV rapid push only",
+      noOral: true,
+      halfLife: "< 10 s"
     },
     {
       id: "digoxin", house: "cardiac", name: "Digoxin", epithet: "The Foxglove Oath",
@@ -236,7 +368,13 @@ window.PHARM_DATA = {
       adverse: "Narrow therapeutic index — nausea, confusion, xanthopsia (yellow vision), and arrhythmia; toxicity worsened by hypokalaemia; renally cleared.",
       bioavail: "Oral ~60–80% (tablet).",
       vd: "Large, ~5–7 L/kg — extensive binding to skeletal/cardiac muscle (hence not dialysable).",
-      pearl: "Hypokalaemia potentiates toxicity because K+ and digoxin compete at the Na+/K+-ATPase; the large tissue Vd means dialysis will not remove it."
+      pearl: "Hypokalaemia potentiates toxicity because K+ and digoxin compete at the Na+/K+-ATPase; the large tissue Vd means dialysis will not remove it.",
+      classShort: "Cardiac glycoside",
+      vdLkg: 6,
+      oralF: 70,
+      route: "Oral, IV",
+      noOral: false,
+      halfLife: "~36-48 h (renal)"
     }
   ]
 };

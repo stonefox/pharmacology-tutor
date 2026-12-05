@@ -1,4 +1,4 @@
-# The Pharmacopoeia ⚗
+# The Pharmacopoeia
 
 A gamified, **fantasy-themed study grimoire** for ICU / CICM-primary-style
 pharmacology. Flip scrolls, battle through trials, and master the Codex of
@@ -12,13 +12,17 @@ deploy — see below).
 
 - **The Codex** — a browsable reference for each drug across the five axes an
   ICU trainee is drilled on: **class, indications, adverse effects, oral
-  bioavailability, and volume of distribution (Vd)**, plus a "Maester's pearl".
+  bioavailability, and volume of distribution (Vd)**, plus a "Loremaster's pearl".
 - **Trials** — adaptive multiple-choice quizzes. Questions are generated from
-  the Codex and weighted toward the potions you find hardest; distractors are
-  pulled from the same House so the choices are genuinely tricky.
+  the Codex and weighted toward untested and weak potions. Each potion is asked
+  on up to six axes (class, volume of distribution, oral absorption, adverse
+  effects, indications, and an "identify the potion" riddle from its lore).
+  Numeric options are kept well apart (Vd at least 2x, oral bioavailability at
+  least 20 percentage points) and a missed question returns a few questions
+  later.
 - **Scrolls** — flip-card study with self-grading.
 - **Houses** — drill a single pharmacological family at a time.
-- **Gamification** — XP, levels (Apprentice → Archmaester of Pharmacy),
+- **Gamification** — XP, levels (Apprentice → Archmagister of Remedies),
   combo multipliers, daily streak, mastery meters, particle bursts and
   ambient embers.
 - **Works offline** and installs to a phone home screen (PWA).
@@ -42,6 +46,22 @@ Houses. Add an object to `drugs` (and a House to `houses` if needed) and the
 quiz, flashcards, codex and mastery tracking pick it up automatically. No
 rebuild required.
 
+Besides the long text fields shown in the Codex, each drug has structured
+fields used to build questions: `classShort` (short distinct class label),
+`vdLkg` (typical Vd in L/kg, or `null`), `oralF` (oral bioavailability %, or
+`null` with a `route` string and `noOral: true` if not absorbed orally) and an
+optional `halfLife`. Keep the drug's own name out of its `uses`/`adverse`/
+`classShort` text so options never give the answer away.
+
+After editing content, run the question-bank check:
+
+```
+node tools/check.js
+```
+
+It generates hundreds of questions per drug per axis and asserts one correct
+option, four unique options, no name leaks, and the numeric separation rules.
+
 ## ⚠ Safety note
 
 Content is **AI-assisted and written for exam study, not peer-reviewed line by
@@ -57,6 +77,14 @@ study aid, not a clinical reference.
 | `index.html` | App shell |
 | `styles.css` | Arcane grimoire theme |
 | `data.js` | The Codex — all drug content (edit here) |
+| `quiz.js` | Question generator (shared by the app and `tools/check.js`) |
 | `app.js` | Router, adaptive engine, quiz/flashcards, effects |
+| `tools/check.js` | Node sanity checks for the question bank |
+| `img/` | Hero, card-back and house sigil artwork |
 | `sw.js`, `manifest.webmanifest`, `icons/` | PWA / offline |
 | `.github/workflows/pages.yml` | Auto-deploy to GitHub Pages |
+
+## Credits
+
+Artwork (hero scenes, card back and house sigils) was generated with an AI
+image model.

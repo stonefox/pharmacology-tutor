@@ -1,8 +1,11 @@
 /* Offline cache for the app shell. Bump VERSION when files change. */
-const VERSION = '20261205';
+const VERSION = '20261205b';
 const CACHE = 'pharm-' + VERSION;
-const FILES = ['./', 'index.html', 'styles.css', 'data.js', 'app.js',
-  'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+const FILES = ['./', 'index.html', 'styles.css', 'data.js', 'quiz.js', 'app.js',
+  'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
+  'img/hero-wide.jpg', 'img/hero-tall.jpg', 'img/card-back.jpg',
+  'img/house-sedatives.webp', 'img/house-pressors.webp', 'img/house-analgesia.webp',
+  'img/house-nmb.webp', 'img/house-antimicro.webp', 'img/house-cardiac.webp'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
