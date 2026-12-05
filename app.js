@@ -286,7 +286,7 @@
     var nTested = testedCount();
     view.appendChild(el(
       '<section class="hero' + (store.answers || Object.keys(cardSrs()).length ? ' compact' : '') + '">' +
-        '<h1 class="title">The Pharmacopoeia</h1>' +
+        '<h1 class="title"><span class="t-the">The</span> Pharmacopoeia</h1>' +
         '<p class="tagline">A grimoire of potions for the trials of the Intensive Ward</p>' +
       '</section>'));
 
