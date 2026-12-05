@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="38%" cy="30%" r="80%">
+      <stop offset="0%" stop-color="#2a1f4d"/>
+      <stop offset="55%" stop-color="#15111f"/>
+      <stop offset="100%" stop-color="#0c0a14"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f4d58d"/>
+      <stop offset="100%" stop-color="#e9c46a"/>
+    </linearGradient>
+    <linearGradient id="potion" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b78bff"/>
+      <stop offset="100%" stop-color="#6b8bff"/>
+    </linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="512" height="512" rx="110" fill="url(#bg)"/>
+  <!-- rune circle -->
+  <g fill="none" stroke="url(#gold)" stroke-width="3" opacity="0.5">
+    <circle cx="256" cy="256" r="170"/>
+    <circle cx="256" cy="256" r="150"/>
+  </g>
+  <g stroke="url(#gold)" stroke-width="2.5" opacity="0.35">
+    <path d="M256 86v60M256 366v60M86 256h60M366 256h60"/>
+  </g>
+  <!-- flask -->
+  <g filter="url(#glow)">
+    <path d="M226 150h60v70l64 112a40 40 0 0 1-35 60H197a40 40 0 0 1-35-60l64-112z"
+          fill="url(#potion)" opacity="0.95"/>
+    <path d="M226 150h60v70l64 112a40 40 0 0 1-35 60H197a40 40 0 0 1-35-60l64-112z"
+          fill="none" stroke="url(#gold)" stroke-width="6"/>
+    <rect x="218" y="134" width="76" height="22" rx="8" fill="url(#gold)"/>
+    <!-- bubbles -->
+    <circle cx="240" cy="330" r="10" fill="#fff" opacity="0.5"/>
+    <circle cx="275" cy="360" r="7" fill="#fff" opacity="0.4"/>
+    <circle cx="258" cy="308" r="6" fill="#fff" opacity="0.45"/>
+  </g>
+  <!-- sparkle -->
+  <g fill="url(#gold)">
+    <path d="M330 170l8 20 20 8-20 8-8 20-8-20-20-8 20-8z"/>
+    <path d="M180 200l5 13 13 5-13 5-5 13-5-13-13-5 13-5z" opacity="0.8"/>
+  </g>
+</svg>

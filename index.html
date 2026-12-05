@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Pharmacopoeia</title>
+<meta name="description" content="A gamified, fantasy-themed study grimoire for ICU / CICM-primary pharmacology.">
+<meta name="theme-color" content="#0c0a14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pharmacopoeia">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="embers"></div>
+<div id="app">
+  <header id="topbar">
+    <button id="lvl" class="lvl" aria-label="Rank and experience" onclick="location.hash='#/home'">
+      <span class="lvl-num" id="lvlNum">1</span>
+      <span class="lvl-meta"><span id="rank">Apprentice</span><span class="xpbar"><span id="xpFill"></span></span></span>
+    </button>
+    <span id="streak" class="streak cold" title="Daily streak">0</span>
+  </header>
+  <main id="view" tabindex="-1"></main>
+  <nav id="tabs">
+    <a href="#/home" data-r="home"><span class="ti">🏰</span><span>Hall</span></a>
+    <a href="#/houses" data-r="houses"><span class="ti">⚜</span><span>Houses</span></a>
+    <a href="#/codex" data-r="codex"><span class="ti">📖</span><span>Codex</span></a>
+    <a href="#/cards" data-r="cards"><span class="ti">🂠</span><span>Scrolls</span></a>
+    <a href="#/about" data-r="about"><span class="ti">✦</span><span>About</span></a>
+  </nav>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+</script>
+</body>
+</html>
