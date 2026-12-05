@@ -94,3 +94,7 @@ study aid, not a clinical reference.
 
 Artwork (hero scenes, card back and house sigils) was generated with an AI
 image model.
+
+Fonts: Cinzel and Cinzel Decorative (Natanael Gama) and IM Fell English (Igino
+Marini), self-hosted in `fonts/` from Google Fonts under the SIL Open Font
+License 1.1 (https://openfontlicense.org).
